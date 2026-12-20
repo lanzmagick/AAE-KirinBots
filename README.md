@@ -55,7 +55,8 @@ filter allow-list and explicitly accept only expressions for which
 
 ## Build
 
-Requirements: JDK 17, Android SDK Platform 37 and Gradle 9.6.0.
+Requirements: JDK 17, Android SDK Platform 36 and Build Tools 36.0.0, and
+Gradle 9.6.0.
 
 ```bash
 gradle :audio-enhancer:testReleaseUnitTest
@@ -70,18 +71,19 @@ The Android library output is:
 ## Packaging behavior
 
 AAE is not a user-installed app. Once the KirinBots Android build references
-the AAR, it is packaged inside the existing KirinBots APK. The host repository
-must declare the dependency and invoke the API; this standalone repository
+the AAR, it is packaged inside the existing KirinBots APK. The host app still
+needs a dependency declaration and API call; this standalone repository
 cannot add code to another repository without changing that host build.
 
 No changes have been made to `Lanzkila/Kirin-Bots` or `Lanzkila/Kirin-Audio`.
 
 ## Development status
 
-The first Android AAR module, fixed filter presets, allow-list API, integration
-contract and JVM unit tests have been added. Local FFmpeg filter syntax checks
-are complete. Gradle/Android CI, FFmpegKit-on-device compatibility, integration
-into the final APK and live Discord A/B listening tests remain pending.
+The Android library module, fixed filter presets, allow-list API, integration
+contract and JVM unit tests have been added. Filter graphs were checked with
+a local FFmpeg build. GitHub Actions SDK setup and Android compilation are
+still being verified; FFmpegKit-on-device compatibility, integration into the
+final APK and live Discord A/B listening tests remain pending.
 
 See [roadmap.txt](roadmap.txt).
 
