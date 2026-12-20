@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.lanzmagick.aae"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
