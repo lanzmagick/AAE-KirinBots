@@ -2,44 +2,91 @@
 
 **Android Audio Enhancer for KirinBots**
 
-AAE-KirinBots is an Android-only audio-processing component intended to improve the clarity and consistency of music audio sent by the Android edition of KirinBots to Discord voice channels.
+AAE-KirinBots is an Android library that supplies a controlled audio-enhancement
+filter chain for the Android KirinBots music pipeline.
 
-## Project boundaries
+## Scope
 
-- Android only. Desktop, Node.js, and Python editions are out of scope.
-- Focus on processing decoded audio frames (PCM) from the existing KirinBots music pipeline.
-- yt-dlp and FFmpeg remain owned and managed by KirinBots. This project will not bundle duplicate copies of either engine.
-- This project is not a downloader, music player, Discord bot, microphone injector, or system-wide audio enhancer.
-- The existing KirinBots and Kirin Audio repositories must remain untouched during standalone development.
-- Integration must use an existing supported KirinBots API, extension point, or adapter contract. The availability of a safe PCM integration point must be verified before implementation is considered complete.
+- Android only. Desktop, Node.js and Python editions are not targets.
+- Improve clarity and peak control before audio is encoded for Discord voice.
+- Reuse the FFmpeg engine already present in KirinBots.
+- Do not bundle or duplicate yt-dlp, FFmpeg, FFmpegKit, Opus or Discord voice.
+- Do not touch the existing KirinBots or Kirin Audio repositories during
+  standalone AAE development.
+- Ship as an Android library (AAR), not as a second application.
 
-## Intended processing
+## Integration discovery
 
-The planned processing chain may include:
+The current Android KirinBots music pipeline was inspected read-only:
 
-1. PCM format validation and channel handling.
-2. Sample-rate conversion only when required by the host voice pipeline.
-3. Gentle equalization and clarity tuning.
-4. Loudness management and dynamics control.
-5. Peak limiting to reduce clipping and harsh distortion.
-6. Output validation and bypass/fallback to the original PCM stream.
+1. Existing yt-dlp code resolves the audio source.
+2. Existing FFmpeg decodes the source, applies the `-af` filters, converts to
+   48 kHz stereo and encodes Opus.
+3. The Ogg parser extracts Opus packets.
+4. Koe/DAVE sends those packets through the existing Discord voice connection.
 
-Processing must preserve timing and avoid unnecessary buffering. Audio must not be artificially upscaled or described as losslessly improved when the source does not contain that information.
+The existing pipeline exposes an FFmpeg filter-list integration point rather
+than a PCM callback. AAE supplies safe, fixed filter expressions for that point.
+It does not create a second decoder/encoder pipeline.
 
-## Integration target
+See [KirinBots integration contract](docs/KIRINBOTS_INTEGRATION.md).
 
-The intended end-user experience is one KirinBots Android APK. AAE should be packaged as an internal Android component/library rather than requiring users to install a second application.
+## API presets
 
-The exact library/API boundary will be selected after inspecting the Android edition's existing integration surface. No changes to the KirinBots repository are authorized as part of standalone AAE development.
+| Preset | Purpose |
+|---|---|
+| `OFF` | Bypass AAE; preserve existing audio filters |
+| `BALANCED` | Gentle cleanup, presence EQ, dynamics control and peak limiting |
+| `CLARITY` | Slightly stronger presence tuning with dynamics control and limiting |
+| `DYNAMIC` | Mild dynamics control for tracks with wider level differences |
+
+Example:
+
+```kotlin
+val filters = AudioEnhancer.appendFilters(
+    existingFilters,
+    AudioEnhancer.Preset.CLARITY
+)
+```
+
+The API returns an immutable list. The host must retain its strict FFmpeg
+filter allow-list and explicitly accept only expressions for which
+`AudioEnhancer.isSupportedFilter(filter)` returns true.
+
+## Build
+
+Requirements: JDK 17, Android SDK Platform 37 and Gradle 9.6.0.
+
+```bash
+gradle :audio-enhancer:testReleaseUnitTest
+gradle :audio-enhancer:lintRelease
+gradle :audio-enhancer:assembleRelease
+```
+
+The Android library output is:
+
+`audio-enhancer/build/outputs/aar/audio-enhancer-release.aar`
+
+## Packaging behavior
+
+AAE is not a user-installed app. Once the KirinBots Android build references
+the AAR, it is packaged inside the existing KirinBots APK. The host repository
+must declare the dependency and invoke the API; this standalone repository
+cannot add code to another repository without changing that host build.
+
+No changes have been made to `Lanzkila/Kirin-Bots` or `Lanzkila/Kirin-Audio`.
 
 ## Development status
 
-This repository is in initial planning. No audio-processing implementation or compatibility claim is complete yet.
+The first Android AAR module, fixed filter presets, allow-list API, integration
+contract and JVM unit tests have been added. Local FFmpeg filter syntax checks
+are complete. Gradle/Android CI, FFmpegKit-on-device compatibility, integration
+into the final APK and live Discord A/B listening tests remain pending.
 
-See [roadmap.txt](roadmap.txt) for planned work.
+See [roadmap.txt](roadmap.txt).
 
 ## License
 
-The original code and documentation in this repository are licensed under the MIT License. See [LICENSE](LICENSE).
-
-Third-party libraries and native components retain their own licenses and notices.
+Original AAE source and documentation are licensed under the MIT License.
+See [LICENSE](LICENSE). Third-party components retain their respective
+licenses and notices.
