@@ -48,6 +48,6 @@ jobs:
       - name: Run unit tests, lint and release AAR build
         run: |
           gradle --no-daemon \
-            :audio-enhancer:testReleaseUnitTest \
+            :audio-enhancer:testDebugUnitTest \
             :audio-enhancer:lintRelease \
             :audio-enhancer:assembleRelease
