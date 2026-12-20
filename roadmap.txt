@@ -3,52 +3,61 @@ AAE-KirinBots Roadmap
 
 Project scope
 -------------
-Android-only audio enhancement for the KirinBots Android edition.
-The component processes decoded PCM audio before it is sent through the
-existing Discord voice pipeline. yt-dlp and FFmpeg remain in KirinBots.
+Android-only audio enhancement library for the Android KirinBots edition.
+AAE supplies a safe FFmpeg audio-filter API. KirinBots continues to own
+yt-dlp, FFmpeg, Opus encoding and the Discord voice transport.
 
-[TODO] Integration discovery
-----------------------------
-- [ ] Identify the Android edition's existing supported API or extension point.
-- [ ] Verify whether decoded PCM frames can be accessed without modifying the
-      KirinBots repository.
-- [ ] Record PCM format, sample rate, channel count, frame size, timing, and
-      ownership/lifecycle requirements.
-- [ ] Confirm a safe integration path before choosing the library boundary.
+[DONE] Integration discovery (read-only)
+-----------------------------------------
+- [x] Locate Lanzkila/Kirin-Bots and inspect its Android source on main.
+- [x] Trace the current music path: yt-dlp URL resolution -> FFmpeg decode,
+      filter/resample/Opus encode -> Ogg packet extraction -> Koe/DAVE transport.
+- [x] Confirm the host exposes an FFmpeg filter-list seam, not a raw PCM callback.
+- [x] Record the current 48 kHz stereo / 128 kbit/s Opus output settings.
+- [x] Leave the KirinBots and Kirin Audio repositories unchanged.
 
-[TODO] API and architecture
----------------------------
-- [ ] Define a small Android-facing PCM processing API.
-- [ ] Define explicit input/output formats and validation errors.
-- [ ] Add bypass mode so the original PCM can pass through unchanged.
-- [ ] Keep processing synchronous or bounded-buffered to protect voice timing.
-- [ ] Keep the component independent of yt-dlp, FFmpeg, and Discord credentials.
+[DONE] Initial API implementation
+---------------------------------
+- [x] Create an Android library module with minimum SDK 26 and Java 17.
+- [x] Expose OFF, BALANCED, CLARITY and DYNAMIC presets.
+- [x] Return immutable filter lists and deterministic FFmpeg filter graphs.
+- [x] Add exact allow-list validation for AAE-generated filters.
+- [x] Add append support that does not mutate the host's existing filter list.
+- [x] Add unit tests for presets, bypass, immutable results, validation and merge.
+- [x] Add an integration contract for the existing KirinBots FFmpeg stage.
 
-[TODO] Audio processing
------------------------
-- [ ] Implement format-safe PCM frame handling.
-- [ ] Implement controlled equalization for speech/music clarity where useful.
-- [ ] Implement loudness and dynamics management without pumping artifacts.
-- [ ] Implement peak limiting and clipping prevention.
-- [ ] Preserve channel layout and avoid unnecessary resampling.
-- [ ] Add configurable presets only after objective testing.
+[WIP] Verification
+------------------
+- [x] Check every preset filter graph against a local FFmpeg build.
+- [ ] Run Gradle JVM unit tests on CI.
+- [ ] Run Android lint and assemble the release AAR on CI.
+- [ ] Verify every AAE filter is available in the exact FFmpegKit Android build
+      currently used by KirinBots.
+- [ ] Measure CPU cost, latency and output peaks on physical Android devices.
+- [ ] A/B test OFF, BALANCED, CLARITY and DYNAMIC in a controlled Discord voice
+      channel using the same source, bitrate and device.
 
-[TODO] Reliability and performance
-----------------------------------
-- [ ] Handle null, empty, malformed, and unsupported PCM input safely.
-- [ ] Avoid unbounded queues, memory leaks, and per-frame allocation churn.
-- [ ] Measure processing latency and CPU/memory use on Android devices.
-- [ ] Add unit tests, signal tests, and long-duration stream tests.
-- [ ] Verify bypass/fallback behavior when processing fails.
+[TODO] KirinBots Android integration (separate authorization)
+-------------------------------------------------------------
+- [ ] Add the AAR dependency to the Android KirinBots Gradle build.
+- [ ] Extend the existing strict FFmpeg filter allow-list with
+      AudioEnhancer.isSupportedFilter(filter).
+- [ ] Add an opt-in enhancement setting with OFF as the backward-compatible
+      default.
+- [ ] Append the selected AAE preset after the host volume filter so the AAE
+      limiter is the final peak-control stage.
+- [ ] Preserve the current yt-dlp resolver, FFmpeg instance, 48 kHz stereo
+      output, 128 kbit/s Opus setting, Ogg parser, Koe/DAVE voice transport,
+      queue timing and fallback behavior.
+- [ ] Confirm users still install one KirinBots APK, not a separate AAE app.
 
-[TODO] Packaging and release
-----------------------------
-- [ ] Package AAE as an internal Android library/component for the final
-      KirinBots APK; do not require a separate user-installed application.
-- [ ] Verify dependency licenses and include required third-party notices.
-- [ ] Add Android build and CI checks.
-- [ ] Test the integrated APK on real Android hardware and in Discord voice.
-- [ ] Mark work [DONE] only after integration, cleanup, and tests pass.
+[TODO] Release readiness
+------------------------
+- [ ] Publish a versioned AAR after CI passes.
+- [ ] Review third-party dependency notices; AAE itself currently has no
+      runtime dependency beyond the Android platform.
+- [ ] Clean the repository and verify there are no unused files or debug logs.
+- [ ] Mark [DONE] only after CI, physical-device tests and Discord A/B tests pass.
 
 License
 -------
