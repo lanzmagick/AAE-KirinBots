@@ -1,0 +1,56 @@
+AAE-KirinBots Roadmap
+=====================
+
+Project scope
+-------------
+Android-only audio enhancement for the KirinBots Android edition.
+The component processes decoded PCM audio before it is sent through the
+existing Discord voice pipeline. yt-dlp and FFmpeg remain in KirinBots.
+
+[TODO] Integration discovery
+----------------------------
+- [ ] Identify the Android edition's existing supported API or extension point.
+- [ ] Verify whether decoded PCM frames can be accessed without modifying the
+      KirinBots repository.
+- [ ] Record PCM format, sample rate, channel count, frame size, timing, and
+      ownership/lifecycle requirements.
+- [ ] Confirm a safe integration path before choosing the library boundary.
+
+[TODO] API and architecture
+---------------------------
+- [ ] Define a small Android-facing PCM processing API.
+- [ ] Define explicit input/output formats and validation errors.
+- [ ] Add bypass mode so the original PCM can pass through unchanged.
+- [ ] Keep processing synchronous or bounded-buffered to protect voice timing.
+- [ ] Keep the component independent of yt-dlp, FFmpeg, and Discord credentials.
+
+[TODO] Audio processing
+-----------------------
+- [ ] Implement format-safe PCM frame handling.
+- [ ] Implement controlled equalization for speech/music clarity where useful.
+- [ ] Implement loudness and dynamics management without pumping artifacts.
+- [ ] Implement peak limiting and clipping prevention.
+- [ ] Preserve channel layout and avoid unnecessary resampling.
+- [ ] Add configurable presets only after objective testing.
+
+[TODO] Reliability and performance
+----------------------------------
+- [ ] Handle null, empty, malformed, and unsupported PCM input safely.
+- [ ] Avoid unbounded queues, memory leaks, and per-frame allocation churn.
+- [ ] Measure processing latency and CPU/memory use on Android devices.
+- [ ] Add unit tests, signal tests, and long-duration stream tests.
+- [ ] Verify bypass/fallback behavior when processing fails.
+
+[TODO] Packaging and release
+----------------------------
+- [ ] Package AAE as an internal Android library/component for the final
+      KirinBots APK; do not require a separate user-installed application.
+- [ ] Verify dependency licenses and include required third-party notices.
+- [ ] Add Android build and CI checks.
+- [ ] Test the integrated APK on real Android hardware and in Discord voice.
+- [ ] Mark work [DONE] only after integration, cleanup, and tests pass.
+
+License
+-------
+Project source and documentation: MIT License (see LICENSE).
+Third-party components retain their respective licenses.
