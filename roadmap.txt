@@ -29,6 +29,9 @@ yt-dlp, FFmpeg, Opus encoding and the Discord voice transport.
 [WIP] Verification
 ------------------
 - [x] Check every preset filter graph against a local FFmpeg build.
+- [x] Diagnose CI task-selection failure: AGP 9 only creates unit-test tasks
+      for the tested build type by default; the module's task is debug.
+- [x] Change CI and README from testReleaseUnitTest to testDebugUnitTest.
 - [ ] Run Gradle JVM unit tests on CI.
 - [ ] Run Android lint and assemble the release AAR on CI.
 - [ ] Verify every AAE filter is available in the exact FFmpegKit Android build
