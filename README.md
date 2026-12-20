@@ -59,10 +59,14 @@ Requirements: JDK 17, Android SDK Platform 36 and Build Tools 36.0.0, and
 Gradle 9.6.0.
 
 ```bash
-gradle :audio-enhancer:testReleaseUnitTest
+gradle :audio-enhancer:testDebugUnitTest
 gradle :audio-enhancer:lintRelease
 gradle :audio-enhancer:assembleRelease
 ```
+
+AGP 9 creates the Android library's host-side unit-test component for the
+debug variant by default. The CI workflow uses `testDebugUnitTest` for this
+reason.
 
 The Android library output is:
 
@@ -80,10 +84,11 @@ No changes have been made to `Lanzkila/Kirin-Bots` or `Lanzkila/Kirin-Audio`.
 ## Development status
 
 The Android library module, fixed filter presets, allow-list API, integration
-contract and JVM unit tests have been added. Filter graphs were checked with
-a local FFmpeg build. GitHub Actions SDK setup and Android compilation are
-still being verified; FFmpegKit-on-device compatibility, integration into the
-final APK and live Discord A/B listening tests remain pending.
+contract and JVM unit tests have been added. The CI task selection has been
+corrected for AGP 9; full Gradle tests, lint and AAR assembly must pass before
+the library can be considered verified. FFmpegKit-on-device compatibility,
+integration into the final APK and live Discord A/B listening tests remain
+pending.
 
 See [roadmap.txt](roadmap.txt).
 
